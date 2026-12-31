@@ -1,4 +1,4 @@
-﻿[![Hopper Gate & Integrity Check](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml/badge.svg)](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml)
+[![Hopper Gate & Integrity Check](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml/badge.svg)](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 # Hopper Gate & Logic Gate Lab
 
@@ -21,7 +21,7 @@ Independent downstream verification harness, boundary-enforced architectural pat
 
 ---
 
-## Release Verification Audit (0.1.0)
+## Release Verification Audit (v0.1.0)
 - **Verified Commit:** `3db20e4` (Ed25519 SSH-signed)
 - **CI Integrity Gate:** `success` (GitHub Actions `verify.yml` — zero binaries, PowerShell AST valid, Python syntax valid, `H1`/`H10` boundary scan clean)
 - **Privacy & Provenance:** Source-only distribution; zero local paths or network identifiers; upstream attribution to AnomalyCo Blood (`0.0.25`–`0.28`) under MIT License
