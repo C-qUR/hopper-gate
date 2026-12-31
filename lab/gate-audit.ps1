@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $Seed = 28
 $Fail = 0
-@("LICENSE", "README.md", "AGENTS.md", "docs\HOPPER_GATE_RULES.md", "docs\THERMAL_PRIORITY.md", ".well-known\security.txt") | ForEach-Object {
+@("LICENSE", "README.md", "CITATION.cff", "AGENTS.md", "docs\HOPPER_GATE_RULES.md", "docs\THERMAL_PRIORITY.md", ".well-known\security.txt") | ForEach-Object {
     $p = Join-Path $Root $_
     if (-not (Test-Path $p)) { Write-Host "[FAIL] Missing: $_" -ForegroundColor Red; $Fail++ }
     else {
@@ -32,7 +32,7 @@ if ((Test-Path $secTxt) -and ([IO.File]::ReadAllText($secTxt, [Text.Encoding]::U
 $ae = git -C $Root log -1 --format="%ae"
 if ($ae -notmatch "@users\.noreply\.github\.com$") { Write-Host "[FAIL] Email: $ae" -ForegroundColor Red; $Fail++ }
 $files = git -C $Root ls-files -co --exclude-standard
-$bin = $files | Where-Object { $_ -notmatch "\.(blood|ps1|py|md|yml|json|jsonl|toml|txt)$" -and $_ -notmatch "(^|/)(LICENSE|\.gitignore|\.gitattributes)$" }
+$bin = $files | Where-Object { $_ -notmatch "\.(blood|ps1|py|md|yml|json|jsonl|toml|txt|cff)$" -and $_ -notmatch "(^|/)(LICENSE|\.gitignore|\.gitattributes)$" }
 if ($bin) { Write-Host "[FAIL] Unapproved: $($bin -join ', ')" -ForegroundColor Red; $Fail++ }
 $codeFiles = $files | Where-Object { $_ -match "\.(blood|ps1|py)$" -and $_ -ne "lab/gate-audit.ps1" }
 foreach ($cf in $codeFiles) {
