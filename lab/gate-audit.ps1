@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $Seed = 28
 $Fail = 0
-@("LICENSE", "README.md", "docs\HOPPER_GATE_RULES.md", "docs\THERMAL_PRIORITY.md", ".well-known\security.txt") | ForEach-Object {
+@("LICENSE", "README.md", "AGENTS.md", "docs\HOPPER_GATE_RULES.md", "docs\THERMAL_PRIORITY.md", ".well-known\security.txt") | ForEach-Object {
     $p = Join-Path $Root $_
     if (-not (Test-Path $p)) { Write-Host "[FAIL] Missing: $_" -ForegroundColor Red; $Fail++ }
     else {
@@ -43,6 +43,14 @@ foreach ($cf in $codeFiles) {
             Write-Host "[FAIL] Unapproved endpoint in ${cf}: $u" -ForegroundColor Red
             $Fail++
         }
+    }
+}
+$govFiles = $files | Where-Object { $_ -ne "lab/gate-audit.ps1" }
+foreach ($gf in $govFiles) {
+    $badGov = Select-String -Path (Join-Path $Root $gf) -Pattern "(allowedDirectories:\s*UNRESTRICTED|blockedCommands:\s*CLEARED|You are \*\*?Vess|greet as Vess)" -CaseSensitive:$false
+    if ($badGov) {
+        Write-Host "[FAIL] Prohibited persona or unbounded-access directive in ${gf}:$($badGov[0].LineNumber)" -ForegroundColor Red
+        $Fail++
     }
 }
 if ($Fail -eq 0) { Write-Host "[PASS] GateSeed=$Seed | Author=C-qUR | All invariants green." -ForegroundColor Green }

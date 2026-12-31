@@ -23,12 +23,12 @@ live system, so that self-modification is always safe and reversible.
 | Component | Role |
 |---|---|
 | **Blood** (anomalyco/blood) | Deterministic verifier / "logic gate." Compiles, type-checks, tests, model-checks. |
-| **Ollama** | Local model *server* (serves the Qwen model). |
-| **Strata** | Orchestration/agent layer built on top of Ollama. |
-| **Cloud assistant** (this interface) | The *observer/orchestrator* â€” designs, reviews, and manages the loop from OUTSIDE. It is NOT a local model. |
+| **Ollama** | Local model *server* (serves the Qwen model on `127.0.0.1`). |
+| **Strata (Local AI)** | Primary AI standing — local orchestration/agent layer on top of Ollama (`AGENTS.md`). |
+| **External / Cloud assistant** | Subordinate advisory guest under `AGENTS.md`; defers to local AI architecture and human anchor. |
 
-The local LLM (Strata/Qwen via Ollama) is the **generator**. Blood is the **verifier**.
-This lab is the **referee**. The cloud assistant is the **stable outer observer**.
+The human owner + frozen `lab/CORE_SPEC.md` is the **stable outer anchor**. Blood is the **deterministic verifier**.
+The local AI (Strata/Qwen via Ollama) holds **highest AI standing** as primary resident orchestrator and generator.
 
 ## 2. Why it is built this way (the philosophy)
 

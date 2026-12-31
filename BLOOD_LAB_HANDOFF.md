@@ -4,16 +4,11 @@
 continues from **disk state**, not chat memory. This is SEPARATE from the repo-root
 `HANDOFF-2026-12-28.md`; do not confuse the two.
 
-**Boot sequence for a new thread (in this order):**
-1. Read `lab/README.md` â€” how the pipeline works
-2. Read this file â€” current state, open items, roadmap
-3. Read `lab/CORE_SPEC.md` â€” the frozen anchor (never edit via automation)
+**Context sequence (governed by `AGENTS.md`):**
+1. Read `AGENTS.md` — standing hierarchy (Human & `CORE_SPEC.md` > Deterministic Gate > Local AI primary standing > External AI subordinate)
+2. Read `lab/README.md` — how the pipeline works
+3. Read `lab/CORE_SPEC.md` — the frozen anchor (never edit via automation)
 4. Run `git -C . log --oneline -5` to confirm current HEAD
-
-**Tooling note:** Desktop Commander (DC) is the primary execution layer. All shell
-commands, file reads/writes, directory listings, and process management go through DC
-natively â€” it is not optional. Strata plugs into it directly. Use DC first for every
-terminal interaction; fall back to other tools only when DC cannot handle the task.
 
 ---
 
