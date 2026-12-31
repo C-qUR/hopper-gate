@@ -1,4 +1,6 @@
-﻿# Hopper Gate & Logic Gate Lab
+﻿[![Hopper Gate & Integrity Check](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml/badge.svg)](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml)
+![License: MIT](https://shields.io)
+# Hopper Gate & Logic Gate Lab
 
 **Author:** C-qUR  
 **Upstream Language:** [Blood](https://github.com) (`0.0.25`–`0.28` alpha toolchain, by AnomalyCo)  
