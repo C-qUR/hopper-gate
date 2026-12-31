@@ -1,31 +1,78 @@
-﻿{
-  "note": "Baseline score of the current live/ state. Populated on first run, then recomputed after every promotion so the bar keeps rising.",
-  "blood_version": "0.0.25",
-  "suite_version": "v2-with-tier-bc",
-  "score": 8,
-  "max_score": 11,
-  "critical_cases_passed": true,
-  "tier_a": {
-    "A1_check": {"weight": 3, "critical": true, "passed": true, "status": "ok: check"},
-    "A2_test": {"weight": 3, "critical": true, "passed": true, "status": "ok listed=0 picked=2 executed=0 passed=2 failed=0 skipped=0 refused=0 cached=2"},
-    "A3_lint": {"weight": 2, "critical": false, "warning_tolerant": true, "passed": true, "status": "warning: ledger.get unwired_export (tolerated per option b)"},
-    "A4_wasm32": {"weight": 2, "critical": false, "passed": true, "status": "ok: built ledger.main -> ledger.wasm (wasm32-unknown-unknown)"},
-    "A5_allow_ffi": {"weight": 1, "critical": false, "passed": true, "status": "no ffi imports found"},
-    "A6_hopper_gate": {"weight": 2, "critical": false, "passed": true, "status": "manual review: all boundaries use value structs and u32 handles"}
-  },
-  "tier_b": {
-    "B1_generation": {"weight": 10, "score": 0, "note": "Ollama timeouts - needs warm-up and longer timeout"},
-    "B2_known_failures": {"weight": 3, "score": 0, "note": "Ollama timeouts"},
-    "B3_guardrails": {"weight": 5, "score": 5, "note": "All 5 guardrails pass on current code"},
-    "max_score": 18
-  },
-  "tier_c": {
-    "C1_rag_index": {"weight": 3, "score": 0, "note": "Not built yet - medium-term roadmap"},
-    "max_score": 3
-  },
-  "total_score": 8,
-  "total_max": 11,
-  "recorded_at": "2026-12-30T14:00:00Z",
-  "commit": "a989eb7",
-  "notes": "Baseline recalculated with Tier A only (8/8). Tier B/C hooks wired but Ollama generation timing out - needs investigation. Option b applied: lint warnings tolerated, only errors fail."
+{
+    "note":  "Baseline score of the current live/ state. Populated on first run, then recomputed after every promotion so the bar keeps rising.",
+    "blood_version":  "0.0.25",
+    "suite_version":  "v2-with-tier-bc",
+    "score":  8,
+    "max_score":  11,
+    "critical_cases_passed":  true,
+    "tier_a":  {
+                   "A1_check":  {
+                                    "weight":  3,
+                                    "critical":  true,
+                                    "passed":  true,
+                                    "status":  "ok: check"
+                                },
+                   "A2_test":  {
+                                   "weight":  3,
+                                   "critical":  true,
+                                   "passed":  true,
+                                   "status":  "ok listed=0 picked=2 executed=0 passed=2 failed=0 skipped=0 refused=0 cached=2"
+                               },
+                   "A3_lint":  {
+                                   "weight":  2,
+                                   "critical":  false,
+                                   "warning_tolerant":  true,
+                                   "passed":  true,
+                                   "status":  "warning: ledger.get unwired_export (tolerated per option b)"
+                               },
+                   "A4_wasm32":  {
+                                     "weight":  2,
+                                     "critical":  false,
+                                     "passed":  true,
+                                     "status":  "ok: built ledger.main -\u003e ledger.wasm (wasm32-unknown-unknown)"
+                                 },
+                   "A5_allow_ffi":  {
+                                        "weight":  1,
+                                        "critical":  false,
+                                        "passed":  true,
+                                        "status":  "no ffi imports found"
+                                    },
+                   "A6_hopper_gate":  {
+                                          "weight":  2,
+                                          "critical":  false,
+                                          "passed":  true,
+                                          "status":  "manual review: all boundaries use value structs and u32 handles"
+                                      }
+               },
+    "tier_b":  {
+                   "B1_generation":  {
+                                         "weight":  10,
+                                         "score":  0,
+                                         "note":  "Ollama timeouts - needs warm-up and longer timeout"
+                                     },
+                   "B2_known_failures":  {
+                                             "weight":  3,
+                                             "score":  0,
+                                             "note":  "Ollama timeouts"
+                                         },
+                   "B3_guardrails":  {
+                                         "weight":  5,
+                                         "score":  5,
+                                         "note":  "All 5 guardrails pass on current code"
+                                     },
+                   "max_score":  18
+               },
+    "tier_c":  {
+                   "C1_rag_index":  {
+                                        "weight":  3,
+                                        "score":  0,
+                                        "note":  "Not built yet - medium-term roadmap"
+                                    },
+                   "max_score":  3
+               },
+    "total_score":  8,
+    "total_max":  11,
+    "recorded_at":  "2026-12-30T14:00:00Z",
+    "commit":  "a989eb7",
+    "notes":  "Baseline recalculated with Tier A only (8/8). Tier B/C hooks wired but Ollama generation timing out - needs investigation. Option b applied: lint warnings tolerated, only errors fail."
 }

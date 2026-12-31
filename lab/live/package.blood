@@ -1,1 +1,1 @@
-﻿Package { name: "ledger_lab", entry: "ledger.main" }
+Package { name: "ledger_lab", entry: "ledger.main" }

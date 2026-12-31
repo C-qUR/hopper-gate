@@ -1,0 +1,113 @@
+namespace thermal_queue;
+
+@derive(Copy)
+pub struct SlotId {
+    val: u32,
+}
+
+@derive(Copy)
+pub struct TaskSlot {
+    id: u32,
+    heat: u8,
+    active: bool,
+}
+
+pub struct ThermalQueue {
+    slots: Vec<TaskSlot>,
+    capacity: u32,
+}
+
+pub fn new(capacity: u32) -> ThermalQueue {
+    ThermalQueue {
+        slots: Vec.with_capacity(capacity.to_u64()),
+        capacity,
+    }
+}
+
+pub fn clamp_heat(raw: i32) -> u8 {
+    if raw < 0 {
+        0u8
+    } else if raw > 100 {
+        100u8
+    } else {
+        raw.to_u8()
+    }
+}
+
+pub fn push_task(mut q: ThermalQueue, raw_heat: i32) -> Option<SlotId> {
+    if q.slots.len() >= q.capacity.to_u64() {
+        return .None;
+    }
+    let id = q.slots.len().to_u32();
+    q.slots.push(TaskSlot { id, heat: clamp_heat(raw_heat), active: true });
+    .Some(SlotId { val: id })
+}
+
+pub fn cool_all(mut q: ThermalQueue, delta: u8) -> u32 {
+    let cooled = 0u32;
+    let n = q.slots.len();
+    let i = 0u64;
+    while i < n {
+        let rec = q.slots[i];
+        if rec.active {
+            let next = if rec.heat > delta { rec.heat - delta } else { 0u8 };
+            q.slots[i].heat = next;
+            if next == 0u8 {
+                q.slots[i].active = false;
+            }
+            cooled = cooled + 1u32;
+        }
+        i = i + 1;
+    }
+    cooled
+}
+
+pub fn get(q: ThermalQueue, id: SlotId) -> Option<TaskSlot> {
+    let idx = id.val.to_u64();
+    if idx < q.slots.len() {
+        .Some(q.slots[idx])
+    } else {
+        .None
+    }
+}
+
+pub fn hottest_id(q: ThermalQueue) -> Option<SlotId> {
+    let best_id: Option<SlotId> = .None;
+    let best_heat = 0u8;
+    let n = q.slots.len();
+    let i = 0u64;
+    while i < n {
+        let rec = q.slots[i];
+        if rec.active && (best_id.is_none() || rec.heat > best_heat) {
+            best_id = .Some(SlotId { val: rec.id });
+            best_heat = rec.heat;
+        }
+        i = i + 1;
+    }
+    best_id
+}
+
+test "thermal_clamp" {
+    assert clamp_heat(-10) == 0u8;
+    assert clamp_heat(50) == 50u8;
+    assert clamp_heat(150) == 100u8;
+}
+
+test "thermal_routing" {
+    let q = new(2);
+    let r1 = push_task(mut q, 40);
+    let r2 = push_task(mut q, 150);
+    assert r1.is_some();
+    assert r2.is_some();
+    assert push_task(mut q, 80).is_none();
+    let h1 = hottest_id(q);
+    assert h1.is_some();
+    assert h1.get()?.val == r2.get()?.val;
+    assert cool_all(mut q, 50) == 2u32;
+    assert get(q, r1.get()?).get()?.heat == 0u8;
+    assert !get(q, r1.get()?).get()?.active;
+    assert get(q, r2.get()?).get()?.heat == 50u8;
+    let h2 = hottest_id(q);
+    assert h2.is_some();
+    assert h2.get()?.val == r2.get()?.val;
+}
