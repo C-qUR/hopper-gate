@@ -1,0 +1,4 @@
+// Pure deterministic phase-gated cell contract
+fn verify_temperature_floor(temp: i32, max_temp: i32) -> bool {
+    temp >= 0 && temp <= max_temp
+}
