@@ -17,6 +17,9 @@ verify_security.ps1
 
 # Runtime logs (commit deliberately only as record, never by accident)
 bridge-log.txt
+lab/journal/gateway-cell.jsonl
+lab/journal/thermal-store.json
+lab/journal/*.tmp
 
 # Node / tooling artifacts
 node_modules/

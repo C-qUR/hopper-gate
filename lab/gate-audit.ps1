@@ -39,7 +39,7 @@ foreach ($cf in $codeFiles) {
     $hits = Select-String -Path (Join-Path $Root $cf) -Pattern "https?://[^\s`"')>]+" -AllMatches
     foreach ($m in $hits.Matches) {
         $u = $m.Value
-        if ($u -notmatch "^http://(localhost|127\.0\.0\.1)(:\d+)?(/|$)" -and $u -notmatch "^https://api\.github\.com/repos/C-qUR/hopper-gate/commits/") {
+        if ($u -notmatch "^http://(localhost|127\.0\.0\.1)(:(\d+|\{[A-Za-z0-9_.]+\}))?(/|$)" -and $u -notmatch "^https://api\.github\.com/repos/C-qUR/hopper-gate/commits/") {
             Write-Host "[FAIL] Unapproved endpoint in ${cf}: $u" -ForegroundColor Red
             $Fail++
         }
