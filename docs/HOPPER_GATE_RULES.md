@@ -1,4 +1,4 @@
-﻿# Hopper Gate Boundary Rules (H1–H10)
+# Hopper Gate Boundary Rules (H1–H10)
 
 **Author:** C-qUR
 

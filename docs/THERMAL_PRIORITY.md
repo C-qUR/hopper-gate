@@ -1,4 +1,4 @@
-﻿# H3 — Thermal Priority Specification
+# H3 — Thermal Priority Specification
 
 **Author:** C-qUR
 

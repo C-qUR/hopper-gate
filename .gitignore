@@ -1,4 +1,4 @@
-﻿# Local MCP config files (machine-specific paths â€” not part of the project record)
+# Local MCP config files (machine-specific paths â€” not part of the project record)
 mcp-backup.json
 mcp-reference-config.json
 
@@ -42,3 +42,7 @@ venv/
 # Staging artifacts & locks
 *.wasm
 *.lock
+lab/staging/
+lab/staging/
+lab/staging/
+lab/staging/
