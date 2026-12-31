@@ -16,5 +16,16 @@ if ($ae -notmatch "@users\.noreply\.github\.com$") { Write-Host "[FAIL] Email: $
 $files = git -C $Root ls-files -co --exclude-standard
 $bin = $files | Where-Object { $_ -notmatch "\.(blood|ps1|py|md|yml|json|jsonl|toml|txt)$" -and $_ -notmatch "(^|/)(LICENSE|\.gitignore|\.gitattributes)$" }
 if ($bin) { Write-Host "[FAIL] Unapproved: $($bin -join ', ')" -ForegroundColor Red; $Fail++ }
+$codeFiles = $files | Where-Object { $_ -match "\.(blood|ps1|py)$" -and $_ -ne "lab/gate-audit.ps1" }
+foreach ($cf in $codeFiles) {
+    $hits = Select-String -Path (Join-Path $Root $cf) -Pattern "https?://[^\s`"')>]+" -AllMatches
+    foreach ($m in $hits.Matches) {
+        $u = $m.Value
+        if ($u -notmatch "^http://(localhost|127\.0\.0\.1)(:\d+)?(/|$)" -and $u -notmatch "^https://api\.github\.com/repos/C-qUR/hopper-gate/commits/") {
+            Write-Host "[FAIL] Unapproved endpoint in ${cf}: $u" -ForegroundColor Red
+            $Fail++
+        }
+    }
+}
 if ($Fail -eq 0) { Write-Host "[PASS] GateSeed=$Seed | Author=C-qUR | All invariants green." -ForegroundColor Green }
 else { Write-Host "[EXIT] Code=$Seed ($Fail failures)" -ForegroundColor Red; exit $Seed }

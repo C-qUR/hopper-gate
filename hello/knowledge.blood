@@ -113,6 +113,156 @@ pub fn apply_verdict(item: Item, v: Verdict) -> Item {
     }
 }
 
+// ═══ LIVE CLOCK SEAM & PRE-ALLOCATED STORE (H1–H10 / T1–T6) ══════
+// Restores cool_now() and learn() without unbounded slice growth:
+// - H2: SlotId wraps u32 index handles across boundaries.
+// - H3: Capacity is declared upfront and never grown past capacity.
+// - H6/T6: Only cool_now / cool_store_now declare std.sys.Clock.
+
+pub fn cool_now(s: Stamped) -> Stamped needs { std.sys.Clock } {
+    let now = std.sys.Clock.now()
+    cool_stamped(s.clone(), now)
+}
+
+@derive(Copy)
+pub struct SlotId {
+    val: u32,
+}
+
+@derive(Copy)
+pub struct KnowledgeSlot {
+    id: u64,
+    heat: u8,
+    age: u64,
+    born_at: u64,
+    active: bool,
+}
+
+pub struct KnowledgeStore {
+    slots: Vec<KnowledgeSlot>,
+    capacity: u32,
+}
+
+pub fn new_store(capacity: u32) -> KnowledgeStore {
+    KnowledgeStore {
+        slots: Vec.with_capacity(capacity.to_u64()),
+        capacity,
+    }
+}
+
+pub fn add_slot(mut store: KnowledgeStore, id: u64, heat: u8, born_at: u64) -> Option<SlotId> {
+    if store.slots.len() >= store.capacity.to_u64() {
+        return .None
+    }
+    let idx = store.slots.len().to_u32()
+    store.slots.push(KnowledgeSlot {
+        id,
+        heat: clamp_heat(heat.to_u64()),
+        age: 0,
+        born_at,
+        active: true,
+    })
+    .Some(SlotId { val: idx })
+}
+
+pub fn get_slot(store: KnowledgeStore, slot: SlotId) -> Option<KnowledgeSlot> {
+    let idx = slot.val.to_u64()
+    if idx < store.slots.len() {
+        .Some(store.slots[idx])
+    } else {
+        .None
+    }
+}
+
+pub fn decide_store(store: KnowledgeStore, budget: u64) -> Option<SlotId> {
+    let n = store.slots.len()
+    let i: u64 = 0
+    let used: u64 = 0
+    let found = false
+    let best_heat: u8 = 0
+    let best_idx: u32 = 0
+    while i < n {
+        if used >= budget { break }
+        let slot = store.slots[i]
+        if slot.active {
+            used += 1
+            if !found || slot.heat > best_heat {
+                found = true
+                best_heat = slot.heat
+                best_idx = i.to_u32()
+            }
+        }
+        i += 1
+    }
+    if found { .Some(SlotId { val: best_idx }) } else { .None }
+}
+
+pub fn learn(mut store: KnowledgeStore, v: Verdict, budget: u64) -> u32 {
+    let n = store.slots.len()
+    let i: u64 = 0
+    let used: u64 = 0
+    let updated: u32 = 0
+    while i < n {
+        if used >= budget { break }
+        let slot = store.slots[i]
+        if slot.active {
+            used += 1
+            if slot.id == v.item_id {
+                let next_heat = if v.outcome {
+                    clamp_heat(slot.heat.to_u64() + 10)
+                } else {
+                    let lower = if slot.heat > 10 { slot.heat.to_u64() - 10 } else { 0 }
+                    clamp_heat(lower)
+                }
+                store.slots[i] = KnowledgeSlot {
+                    id: slot.id,
+                    heat: next_heat,
+                    age: slot.age,
+                    born_at: slot.born_at,
+                    active: slot.active,
+                }
+                updated += 1
+            }
+        }
+        i += 1
+    }
+    updated
+}
+
+pub fn cool_store(mut store: KnowledgeStore, now: u64, budget: u64) -> u32 {
+    let n = store.slots.len()
+    let i: u64 = 0
+    let used: u64 = 0
+    while i < n {
+        if used >= budget { break }
+        let slot = store.slots[i]
+        if slot.active {
+            used += 1
+            let elapsed = if now > slot.born_at { now - slot.born_at } else { 0 }
+            let worn = std.num.clamp<u64>(elapsed, 0, 100) / 4
+            let next_heat = if slot.heat.to_u64() > worn {
+                clamp_heat(slot.heat.to_u64() - worn)
+            } else {
+                0
+            }
+            store.slots[i] = KnowledgeSlot {
+                id: slot.id,
+                heat: next_heat,
+                age: elapsed,
+                born_at: slot.born_at,
+                active: slot.active,
+            }
+        }
+        i += 1
+    }
+    used.to_u32()
+}
+
+pub fn cool_store_now(mut store: KnowledgeStore, budget: u64) -> u32 needs { std.sys.Clock } {
+    let now = std.sys.Clock.now()
+    cool_store(mut store, now, budget)
+}
+
 // â•â•â• TESTS â€” co-located (Hopper: read end-to-end) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 test "decay is monotonic and never negative" {
@@ -185,9 +335,61 @@ test "a wrong verdict cools the item, never below zero" {
 }
 
 test "feedback to another item passes through untouched" {
-    // Lampson: the update reaches only the item it names â€” contained.
+    // Lampson: the update reaches only the item it names — contained.
     let item = Item { id: 8, heat: 50, age: 0, links: [] }
     let v = Verdict { item_id: 99, chosen: 8, outcome: true }
     let updated = apply_verdict(item.clone(), v.clone())
     assert updated.heat == 50
+}
+
+layer ClockAt50: std.sys.Clock {
+    fn now() -> u64 { 50 }
+    fn wall() -> std.time.Timestamp { std.time.Timestamp { ns: 0 } }
+    fn zone_offset(_t: std.time.Timestamp) -> i64 fails { std.sys.IoError } { 0 }
+    fn sleep(_d: std.time.Duration) { () }
+}
+
+test "pre-allocated store enforces declared capacity (H3)" {
+    let store = new_store(2)
+    let s1 = add_slot(mut store, 101, 80, 0)
+    let s2 = add_slot(mut store, 102, 60, 0)
+    let s3 = add_slot(mut store, 103, 40, 0)
+    assert s1.is_some()
+    assert s2.is_some()
+    assert s3.is_none()
+}
+
+test "closed strange loop: decide_store -> Verdict -> learn shifts choice" {
+    let store = new_store(4)
+    let a = add_slot(mut store, 1, 65, 0)
+    let b = add_slot(mut store, 2, 60, 0)
+    assert a.is_some() && b.is_some()
+
+    let pick1 = decide_store(store, 10)
+    assert pick1.is_some()
+    assert pick1.get()?.val == 0
+
+    // Negative verdict cools item 1 from 65 -> 55, allowing item 2 (60) to lead
+    let changed = learn(mut store, Verdict { item_id: 1, chosen: 1, outcome: false }, 10)
+    assert changed == 1
+
+    let pick2 = decide_store(store, 10)
+    assert pick2.is_some()
+    assert pick2.get()?.val == 1
+    assert get_slot(store, pick2.get()?).get()?.heat == 60
+}
+
+test "cool_now and cool_store_now isolate clock capability behind seam (H6/T6)" {
+    provide { ClockAt50 } {
+        let s = Stamped { id: 1, heat: 80, born_at: 10, links: [] }
+        let cooled = cool_now(s.clone())
+        assert cooled.heat == 70
+
+        let store = new_store(2)
+        let id = add_slot(mut store, 1, 80, 10)
+        assert id.is_some()
+        let visited = cool_store_now(mut store, 10)
+        assert visited == 1
+        assert get_slot(store, id.get()?).get()?.heat == 70
+    }
 }
