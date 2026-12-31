@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or adapt this software, architecture, or invariant, please cite it using this metadata."
+title: "Hopper Gate: Deterministic Phase-Gated Blood Execution Contracts"
+authors:
+  - family-names: "Hornbeck"
+    given-names: "Caleb"
+    alias: "C-qUR"
+    orcid: "https://orcid.org/0009-0006-7374-5540"
+version: "2.0.0"
+date-released: "2026-12-31"
+license: "MIT"
+repository-code: "https://github.com/C-qUR/hopper-gate"
+keywords:
+  - "C-qUR Principle"
+  - "Blood Membrane Architecture"
+  - "Model Context Protocol"
+  - "Reference Monitor"
+  - "Capability Security"
