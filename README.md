@@ -13,6 +13,12 @@ Independent downstream verification harness, boundary-enforced architectural pat
 - **[H3 Thermal Priority Specification (T1–T6)](docs/THERMAL_PRIORITY.md)** — Graded-confidence state routing (`heat: u8`), decay tiers, and promotion thresholds.
 - **[Lab Core Specification](lab/CORE_SPEC.md)** — Evaluation harness architecture, tier B/C regression gates, and journal audit schema.
 
+## Supply-Chain & Environment Hygiene
+- **Cryptographic Provenance:** Ed25519 SSH-signed commit history paired with private `noreply` author metadata and zero local paths or network identifiers.
+- **Zero-Binary & Offline Guarantees:** Source-only plain-text distribution enforced by GitHub Actions (`verify.yml`), with scripts operating strictly offline or against local loopback (`127.0.0.1`).
+- **Static Containment (`H1–H10`):** Automated CI rejection of `unsafe {}`, `allow_ffi`, raw pointer casts, undeclared capabilities, and cross-boundary slices.
+- **Coordinated Disclosure:** Standard [`SECURITY.md`](SECURITY.md) policy and RFC 9116 [`.well-known/security.txt`](.well-known/security.txt).
+
 ## Repository Layout
 ```text
 ├── .github/workflows/verify.yml   # Zero-binary CI, AST/syntax checks & H1/H10 boundary scan
