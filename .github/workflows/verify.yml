@@ -1,4 +1,4 @@
-﻿name: Hopper Gate & Integrity Check
+name: Hopper Gate & Integrity Check
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
       - name: Verify Zero Bundled Binaries
         shell: pwsh
         run: |
-          $bins = Get-ChildItem -Recurse -File -Include *.exe,*.dll,*.so,*.dylib,*.bin
+          $bins = Get-ChildItem -Recurse -File -Include *.exe,*.dll,*.so,*.dylib,*.bin,*.wasm
           if ($bins) { throw "Unexpected binary files detected: $($bins.Name -join ', ')" }
           Write-Host "[PASS] Zero compiled binaries present."
 
