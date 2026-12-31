@@ -18,3 +18,10 @@ Independent downstream verification harness, boundary-enforced architectural pat
 .\lab\eval-score.ps1
 .\lab\auto-promote.ps1 -DryRun
 ```
+
+---
+
+## Release Verification Audit (0.1.0)
+- **Verified Commit:** `3db20e4` (Ed25519 SSH-signed)
+- **CI Integrity Gate:** `success` (GitHub Actions `verify.yml` — zero binaries, PowerShell AST valid, Python syntax valid, `H1`/`H10` boundary scan clean)
+- **Privacy & Provenance:** Source-only distribution; zero local paths or network identifiers; upstream attribution to AnomalyCo Blood (`0.0.25`–`0.28`) under MIT License
