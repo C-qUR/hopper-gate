@@ -6,11 +6,12 @@
 **Upstream Language:** [Blood](https://github.com/anomalyco/blood) (`0.0.25–0.28` alpha toolchain, by AnomalyCo)  
 **License:** MIT
 
-Independent downstream verification harness, boundary-enforced architectural pattern set (`H1–H10`), and thermal graded-confidence model (`heat: u8`, `T1–T6`) built on the Blood programming language.
+Internal developer and AI-agent verification infrastructure built on the Blood programming language—enforcing static boundary invariants (`H1–H10`), thermal graded-confidence routing (`heat: u8`, `T1–T6`), and frozen-rubric staging-to-live promotion gates so untrusted code cannot corrupt live builds.
 
 ## Core Architecture & Documentation
 - **[Hopper Gate Boundary Rules (H1–H10)](docs/HOPPER_GATE_RULES.md)** — Structural invariants, source-only integrity constraints, and opaque handle isolation (`u32`).
 - **[Thermal Priority Specification (T1–T6)](docs/THERMAL_PRIORITY.md)** — Graded-confidence state routing (`heat: u8`), decay tiers, and promotion thresholds.
+- **[Design Philosophy](docs/DESIGN_PHILOSOPHY.md)** — First-principles rationale: *mise en place* pre-flight discipline, modular contracts, and computational temperature.
 - **[Lab Core Specification](lab/CORE_SPEC.md)** — Evaluation harness architecture, tier B/C regression gates, and journal audit schema.
 
 ## Supply-Chain & Environment Hygiene
@@ -22,7 +23,7 @@ Independent downstream verification harness, boundary-enforced architectural pat
 ## Repository Layout
 ```text
 ├── .github/workflows/verify.yml   # Zero-binary CI, AST/syntax checks & H1/H10 boundary scan
-├── docs/                          # H1–H10 boundary rules & T1–T6 thermal priority specs
+├── docs/                          # H1–H10 rules, T1–T6 thermal spec & design philosophy
 ├── hello/                         # Reference Blood package (knowledge.blood, main.blood)
 ├── lab/                           # Staging-to-live promotion pipeline, eval scoring & journals
 │   └── live/                      # Promoted Blood artifacts (ledger.blood, package.blood)
