@@ -1,0 +1,49 @@
+﻿name: Hopper Gate & Integrity Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Zero Bundled Binaries
+        shell: pwsh
+        run: |
+          $bins = Get-ChildItem -Recurse -File -Include *.exe,*.dll,*.so,*.dylib,*.bin
+          if ($bins) { throw "Unexpected binary files detected: $($bins.Name -join ', ')" }
+          Write-Host "[PASS] Zero compiled binaries present."
+
+      - name: PowerShell AST Syntax Validation
+        shell: pwsh
+        run: |
+          $scripts = Get-ChildItem -Recurse -Filter *.ps1
+          foreach ($s in $scripts) {
+            $err = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($s.FullName, [ref]$null, [ref]$err) | Out-Null
+            if ($err.Count -gt 0) { throw "AST syntax error in $($s.Name)" }
+          }
+          Write-Host "[PASS] All $($scripts.Count) PowerShell scripts passed AST validation."
+
+      - name: Python Syntax Validation
+        shell: pwsh
+        run: |
+          $py = Get-ChildItem -Recurse -Filter *.py
+          foreach ($f in $py) { python -m py_compile $f.FullName }
+          Write-Host "[PASS] All $($py.Count) Python scripts compiled cleanly."
+
+      - name: Hopper Gate Static Boundary Scan (H1/H10)
+        shell: pwsh
+        run: |
+          $blood = Get-ChildItem -Recurse -Filter *.blood
+          $leaks = $blood | Select-String -Pattern '(&\[|&mut\s|allow_ffi|unsafe\s*\{|as\s*\*)'
+          if ($leaks) { throw "Hopper Gate boundary violation detected." }
+          Write-Host "[PASS] All $($blood.Count) Blood modules passed H1/H10 boundary checks."
