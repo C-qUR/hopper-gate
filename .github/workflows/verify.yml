@@ -50,3 +50,7 @@ jobs:
             throw "Hopper Gate boundary violation detected."
           }
           Write-Host "[PASS] All $($blood.Count) production Blood modules passed H1/H10 boundary checks."
+
+      - name: GateSeed=28 Hygiene & Boundary Audit
+        shell: pwsh
+        run: ./lab/gate-audit.ps1
