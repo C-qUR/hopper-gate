@@ -1,4 +1,4 @@
-﻿namespace test
+﻿namespace r#test
 
 pub struct Item {
     id: u64,
