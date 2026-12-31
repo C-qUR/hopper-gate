@@ -1,4 +1,4 @@
-param([string]$BloodExe = "C:\tools\blood\extracted\bin\blood.exe")
+param([string]$BloodExe = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) "blood-toolchain\bin\blood.exe"))
 $ErrorActionPreference = "Continue"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $lab = $PSScriptRoot
