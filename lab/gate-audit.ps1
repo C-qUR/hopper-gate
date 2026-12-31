@@ -3,13 +3,31 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $Seed = 28
 $Fail = 0
-@("LICENSE", "README.md", "docs\HOPPER_GATE_RULES.md", "docs\THERMAL_PRIORITY.md") | ForEach-Object {
+@("LICENSE", "README.md", "docs\HOPPER_GATE_RULES.md", "docs\THERMAL_PRIORITY.md", ".well-known\security.txt") | ForEach-Object {
     $p = Join-Path $Root $_
     if (-not (Test-Path $p)) { Write-Host "[FAIL] Missing: $_" -ForegroundColor Red; $Fail++ }
     else {
         $b = [IO.File]::ReadAllBytes($p)
         if ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) { Write-Host "[FAIL] UTF-8 BOM: $_" -ForegroundColor Red; $Fail++ }
     }
+}
+$expectedSpecSha = "4e809a5b242f8d0ec1f7d0420f3c8b81b95e6e012e765ac92cdbdf3c2dec1701"
+$specPath = Join-Path $Root "lab\CORE_SPEC.md"
+if (-not (Test-Path $specPath)) {
+    Write-Host "[FAIL] Missing frozen anchor: lab/CORE_SPEC.md" -ForegroundColor Red
+    $Fail++
+} else {
+    $specNorm = ([IO.File]::ReadAllText($specPath, [Text.Encoding]::UTF8) -replace "`r`n", "`n")
+    $specSha = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($specNorm))) -replace "-", "").ToLowerInvariant()
+    if ($specSha -ne $expectedSpecSha) {
+        Write-Host "[FAIL] Frozen anchor lab/CORE_SPEC.md SHA-256 mismatch: $specSha" -ForegroundColor Red
+        $Fail++
+    }
+}
+$secTxt = Join-Path $Root ".well-known\security.txt"
+if ((Test-Path $secTxt) -and ([IO.File]::ReadAllText($secTxt, [Text.Encoding]::UTF8) -notmatch "X-Canary-Token:\s*dGhlIGNha2UgaXMgYSBsaWU=")) {
+    Write-Host "[FAIL] Canary header missing or altered in .well-known/security.txt" -ForegroundColor Red
+    $Fail++
 }
 $ae = git -C $Root log -1 --format="%ae"
 if ($ae -notmatch "@users\.noreply\.github\.com$") { Write-Host "[FAIL] Email: $ae" -ForegroundColor Red; $Fail++ }
