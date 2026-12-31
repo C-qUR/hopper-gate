@@ -45,7 +45,7 @@ if (-not (Test-Path $stagingPkg)) {
     
     # Gate A3: blood lint (WARNING-TOLERANT - option b)
     Write-Host "  Gate A3: blood lint..." -ForegroundColor Gray
-    $lintOut = & $BloodExe lint . 2>&1
+    $ErrorActionPreference = "Continue"; $lintOut = & $BloodExe lint . 2>&1; $ErrorActionPreference = "Stop"
     $lintExit = $LASTEXITCODE
     # Treat warnings as passing; only exit code 2+ (errors) fails
     $a3Pass = ($lintExit -lt 2)
