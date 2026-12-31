@@ -1,5 +1,5 @@
 ﻿[![Hopper Gate & Integrity Check](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml/badge.svg)](https://github.com/C-qUR/hopper-gate/actions/workflows/verify.yml)
-![License: MIT](https://shields.io)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 # Hopper Gate & Logic Gate Lab
 
 **Author:** C-qUR  
