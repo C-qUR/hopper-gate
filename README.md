@@ -3,7 +3,7 @@
 # Hopper Gate & Logic Gate Lab
 
 **Author:** C-qUR  
-**Upstream Language:** [Blood](https://github.comanomalyco/blood) (`0.0.25`–`0.28` alpha toolchain, by AnomalyCo)  
+**Upstream Language:** [Blood](https://github.com/anomalyco/blood) (`0.0.25`–`0.28` alpha toolchain, by AnomalyCo)  
 **License:** MIT
 
 Independent downstream verification harness, boundary-enforced architectural pattern set (`H1–H10`), and thermal graded-confidence model (`heat: u8`, `T1–T6`) built on the Blood programming language.
