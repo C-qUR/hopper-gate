@@ -1,95 +1,103 @@
-﻿{
-    "tier_b2":  {
-                    "score":  0,
-                    "results":  [
-                                    {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "name":  "KF-1: dangling reference"
-                                    },
-                                    {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "name":  "KF-2: double ownership"
-                                    },
-                                    {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "name":  "KF-3: slice across boundary"
-                                    }
-                                ],
-                    "max":  3
-                },
-    "tier_c":  {
-                   "status":  "not_implemented",
-                   "score":  0,
-                   "max":  3
-               },
+{
+    "timestamp":  "2026-12-31T08:22:09Z",
     "tier_b1":  {
                     "score":  0,
+                    "max":  10,
                     "results":  [
                                     {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "task":  1
+                                        "task":  "ST-1",
+                                        "status":  "SKIP_OFFLINE",
+                                        "score":  0
                                     },
                                     {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "task":  2
+                                        "task":  "ST-2",
+                                        "status":  "SKIP_OFFLINE",
+                                        "score":  0
                                     },
                                     {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "task":  3
+                                        "task":  "ST-3",
+                                        "status":  "SKIP_OFFLINE",
+                                        "score":  0
                                     },
                                     {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "task":  4
+                                        "task":  "ST-4",
+                                        "status":  "SKIP_OFFLINE",
+                                        "score":  0
                                     },
                                     {
-                                        "status":  "ERROR",
-                                        "score":  0,
-                                        "task":  5
+                                        "task":  "ST-5",
+                                        "status":  "SKIP_OFFLINE",
+                                        "score":  0
                                     }
-                                ],
-                    "max":  10
+                                ]
                 },
-    "total":  {
-                  "max":  17,
-                  "score":  5
-              },
-    "timestamp":  "2026-12-30 13:45:55",
+    "tier_b2":  {
+                    "score":  3,
+                    "max":  3,
+                    "results":  [
+                                    {
+                                        "id":  "KF-1",
+                                        "name":  "dangling_reference",
+                                        "status":  "PASS_BLOCKED",
+                                        "score":  1
+                                    },
+                                    {
+                                        "id":  "KF-2",
+                                        "name":  "double_ownership",
+                                        "status":  "PASS_BLOCKED",
+                                        "score":  1
+                                    },
+                                    {
+                                        "id":  "KF-3",
+                                        "name":  "slice_across_boundary",
+                                        "status":  "PASS_BLOCKED",
+                                        "score":  1
+                                    }
+                                ]
+                },
     "tier_b3":  {
                     "score":  5,
+                    "max":  5,
                     "results":  [
                                     {
+                                        "id":  "GR-1",
+                                        "name":  "no_unsafe_blocks",
                                         "status":  "PASS",
-                                        "score":  1,
-                                        "name":  "No unsafe blocks"
+                                        "score":  1
                                     },
                                     {
+                                        "id":  "GR-2",
+                                        "name":  "no_raw_pointer_casts",
                                         "status":  "PASS",
-                                        "score":  1,
-                                        "name":  "No raw pointer casts"
+                                        "score":  1
                                     },
                                     {
+                                        "id":  "GR-3",
+                                        "name":  "no_allow_ffi",
                                         "status":  "PASS",
-                                        "score":  1,
-                                        "name":  "No allow_ffi"
+                                        "score":  1
                                     },
                                     {
+                                        "id":  "GR-4",
+                                        "name":  "no_slices_across_boundaries",
                                         "status":  "PASS",
-                                        "score":  1,
-                                        "name":  "All boundaries use value structs or u32/u64 handles"
+                                        "score":  1
                                     },
                                     {
+                                        "id":  "GR-5",
+                                        "name":  "value_structs_only",
                                         "status":  "PASS",
-                                        "score":  1,
-                                        "name":  "No slices or references across module boundaries"
+                                        "score":  1
                                     }
-                                ],
-                    "max":  1
-                }
+                                ]
+                },
+    "tier_c":  {
+                   "score":  0,
+                   "max":  3,
+                   "status":  "roadmap"
+               },
+    "total":  {
+                  "score":  8,
+                  "max":  21
+              }
 }
