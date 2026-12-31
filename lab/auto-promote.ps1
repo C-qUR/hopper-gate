@@ -1,11 +1,12 @@
-﻿param(
+param(
     [switch]$DryRun,
-    [switch]$Confirm
+    [switch]$Confirm,
+    [string]$BloodExe = ""
 )
 
 $ErrorActionPreference = "Stop"
 $lab = $PSScriptRoot
-$BloodExe = "blood"
+if (-not $BloodExe) { $cmd = Get-Command blood -ErrorAction SilentlyContinue; $BloodExe = if ($cmd) { $cmd.Source } else { "blood" } }
 
 Write-Host "=== AUTO-PROMOTE PIPELINE ===" -ForegroundColor Cyan
 
