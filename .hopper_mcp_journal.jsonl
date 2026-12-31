@@ -1,0 +1,1 @@
+{"v": 1, "t": 1798749310.8273625, "phase": "write:INTERFACES.md", "pre_snapshot": "0:write:INTERFACES.md:1798749310808147900", "ok": false, "result": "RuntimeError('Compiler gate failed')"}
