@@ -3,14 +3,14 @@
 # Hopper Gate & Logic Gate Lab
 
 **Author:** C-qUR  
-**Upstream Language:** [Blood](https://github.com/anomalyco/blood) (`0.0.25`–`0.28` alpha toolchain, by AnomalyCo)  
+**Upstream Language:** [Blood](https://github.com/anomalyco/blood) (`0.0.25–0.28` alpha toolchain, by AnomalyCo)  
 **License:** MIT
 
 Independent downstream verification harness, boundary-enforced architectural pattern set (`H1–H10`), and thermal graded-confidence model (`heat: u8`, `T1–T6`) built on the Blood programming language.
 
 ## Core Architecture & Documentation
 - **[Hopper Gate Boundary Rules (H1–H10)](docs/HOPPER_GATE_RULES.md)** — Structural invariants, source-only integrity constraints, and opaque handle isolation (`u32`).
-- **[H3 Thermal Priority Specification (T1–T6)](docs/THERMAL_PRIORITY.md)** — Graded-confidence state routing (`heat: u8`), decay tiers, and promotion thresholds.
+- **[Thermal Priority Specification (T1–T6)](docs/THERMAL_PRIORITY.md)** — Graded-confidence state routing (`heat: u8`), decay tiers, and promotion thresholds.
 - **[Lab Core Specification](lab/CORE_SPEC.md)** — Evaluation harness architecture, tier B/C regression gates, and journal audit schema.
 
 ## Supply-Chain & Environment Hygiene
@@ -42,7 +42,7 @@ python -m unittest discover -p "test_*.py"
 
 ---
 
-## Release Verification Audit (v0.1.0)
-- **Verified Provenance:** Ed25519 SSH-signed commit history (`3db20e4` baseline)
-- **CI Integrity Gate:** `success` (GitHub Actions `verify.yml` — zero binaries, PowerShell AST valid, Python syntax valid, `H1`/`H10` boundary scan clean)
-- **Privacy & Provenance:** Source-only distribution; zero local paths or network identifiers; upstream attribution to AnomalyCo Blood (`0.0.25`–`0.28`) under MIT License
+## Release Audit Snapshot (v0.1.0)
+- **Signed Baseline Commit:** `3db20e4` (Ed25519 SSH-verified)
+- **CI Verification Gate:** `verify.yml` passing (PowerShell AST, Python syntax, zero-binary check, and `H1–H10` static boundary scan)
+- **Upstream Attribution:** Built downstream of AnomalyCo Blood (`0.0.25–0.28`) under MIT License
