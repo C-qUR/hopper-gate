@@ -1,0 +1,36 @@
+﻿# Local MCP config files (machine-specific paths â€” not part of the project record)
+mcp-backup.json
+mcp-reference-config.json
+
+# Secrets â€” NEVER commit
+bridge-key.txt
+.env
+*.key
+# Credential file (real password lives here; NEW-THREAD-HANDOFF.md keeps a pointer only)
+credentials.txt
+
+# Local audit/probe scratch
+hw-audit.ps1
+probe_al.py
+probe_al2.py
+verify_security.ps1
+
+# Runtime logs (commit deliberately only as record, never by accident)
+bridge-log.txt
+
+# Node / tooling artifacts
+node_modules/
+*.log
+npm-debug.log*
+
+# Editor / OS cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Python artifacts (if Blood or tooling adds any)
+__pycache__/
+*.pyc
+.venv/
+venv/

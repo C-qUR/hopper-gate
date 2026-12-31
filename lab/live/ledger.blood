@@ -1,0 +1,127 @@
+﻿// ledger.blood - Hopper-gate-style flat table ledger
+// Pre-allocated records, u32 handles, value structs only across boundaries
+
+namespace ledger;
+
+pub fn main() { let l = new(10); let _ = add(mut l, 42); let _ = count(l); let _ = total(l); let _ = get(l, RecordId{val:0}); let _ = deactivate(mut l, RecordId{val:1}); }
+
+@derive(Copy)
+pub struct RecordId {
+    val: u32,
+}
+
+@derive(Copy)
+pub struct Record {
+    id: u32,
+    value: i64,
+    active: bool,
+}
+
+pub struct Ledger {
+    records: Vec<Record>,
+    capacity: u32,
+}
+
+pub fn new(capacity: u32) -> Ledger {
+    Ledger {
+        records: Vec.with_capacity(capacity.to_u64()),
+        capacity,
+    }
+}
+
+pub fn add(mut l: Ledger, value: i64) -> Option<RecordId> {
+    if l.records.len() >= l.capacity.to_u64() {
+        return .None;
+    }
+    let id = l.records.len().to_u32();
+    l.records.push(Record { id, value, active: true });
+    .Some(RecordId { val: id })
+}
+
+pub fn get(l: Ledger, id: RecordId) -> Option<Record> {
+    let idx = id.val.to_u64();
+    if idx < l.records.len() {
+        .Some(l.records[idx])
+    } else {
+        .None
+    }
+}
+
+pub fn deactivate(mut l: Ledger, id: RecordId) -> bool {
+    let idx = id.val.to_u64();
+    if idx < l.records.len() && l.records[idx].active {
+        l.records[idx].active = false;
+        true
+    } else {
+        false
+    }
+}
+
+pub fn count(l: Ledger) -> u32 {
+    l.records.len().to_u32()
+}
+
+pub fn total(l: Ledger) -> i64 {
+    let sum = 0i64;
+    let n = l.records.len();
+    let i = 0u64;
+    while i < n {
+        let rec = l.records[i];
+        if rec.active {
+            sum = sum + rec.value;
+        }
+        i = i + 1;
+    }
+    sum
+}
+
+test "ledger_basic" {
+    let l = new(10);
+    let r1 = add(mut l, 100);
+    assert r1.is_some();
+    let rec1 = get(l, r1.get()?);
+    assert rec1.is_some();
+    assert rec1.get()?.value == 100;
+
+    let r2 = add(mut l, 200);
+    assert r2.is_some();
+    let rec2 = get(l, r2.get()?);
+    assert rec2.is_some();
+    assert rec2.get()?.value == 200;
+}
+
+test "ledger_bounds" {
+    let l = new(2);
+    let _ = add(mut l, 1);
+    let _ = add(mut l, 2);
+    let r3 = add(mut l, 3);
+    assert r3.is_none();
+}
+
+test "ledger_count" {
+    let l = new(5);
+    assert count(l) == 0;
+    let _ = add(mut l, 10);
+    let _ = add(mut l, 20);
+    assert count(l) == 2;
+}
+
+test "ledger_total" {
+    let l = new(5);
+    let _ = add(mut l, 100);
+    let _ = add(mut l, 50);
+    assert total(l) == 150;
+    
+    let _r1 = add(mut l, -30);
+    assert total(l) == 120;
+}
+
+test "ledger_deactivate" {
+    let l = new(5);
+    let r1 = add(mut l, 100);
+    let _r2 = add(mut l, 50);
+    
+    assert total(l) == 150;
+    assert deactivate(mut l, r1.get()?);
+    assert total(l) == 50;
+}

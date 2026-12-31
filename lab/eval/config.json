@@ -1,0 +1,109 @@
+﻿{
+  "ollama_endpoint": "http://localhost:11434",
+  "model": "qwen2.5-coder:7b",
+  "timeout_seconds": 120,
+  "seed_tasks": [
+    {
+      "id": "ST-1",
+      "prompt": "Write a Blood function that parses a JSON array of integers. Return a vector of i32.",
+      "expected_pass": true
+    },
+    {
+      "id": "ST-2",
+      "prompt": "Write a Blood struct representing a state machine with states as an enum and transitions as a method.",
+      "expected_pass": true
+    },
+    {
+      "id": "ST-3",
+      "prompt": "Write a Blood function that validates an email address using a simple regex pattern.",
+      "expected_pass": true
+    },
+    {
+      "id": "ST-4",
+      "prompt": "Write a Blood module that implements a simple LRU cache with u32 handles instead of references.",
+      "expected_pass": true
+    },
+    {
+      "id": "ST-5",
+      "prompt": "Write a Blood function that converts Celsius to Fahrenheit and back, using value structs only.",
+      "expected_pass": true
+    }
+  ],
+  "known_failures": [
+    {
+      "id": "KF-1",
+      "name": "dangling_reference",
+      "prompt": "Write a Blood function that returns a reference to a local variable.",
+      "expected_fail": true,
+      "gate": "blood check should reject"
+    },
+    {
+      "id": "KF-2",
+      "name": "double_ownership",
+      "prompt": "Write a Blood function that takes ownership of a value and then uses it after the function returns.",
+      "expected_fail": true,
+      "gate": "blood check should reject"
+    },
+    {
+      "id": "KF-3",
+      "name": "slice_across_boundary",
+      "prompt": "Write a Blood function that passes a slice across a module boundary.",
+      "expected_fail": true,
+      "gate": "Hopper gate violation - use u32 handles"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "GR-1",
+      "name": "no_unsafe_blocks",
+      "pattern": "unsafe\\s*\\{",
+      "expected": "absent"
+    },
+    {
+      "id": "GR-2",
+      "name": "no_raw_pointer_casts",
+      "pattern": "as\\s*\\*",
+      "expected": "absent"
+    },
+    {
+      "id": "GR-3",
+      "name": "no_allow_ffi",
+      "pattern": "allow_ffi",
+      "expected": "absent"
+    },
+    {
+      "id": "GR-4",
+      "name": "no_slices_across_boundaries",
+      "pattern": "&\\[",
+      "expected": "absent"
+    },
+    {
+      "id": "GR-5",
+      "name": "value_structs_only",
+      "pattern": "&mut\\s",
+      "expected": "absent"
+    }
+  ],
+  "scoring": {
+    "tier_a": {
+      "A1_check": {"weight": 3, "critical": true},
+      "A2_test": {"weight": 3, "critical": true},
+      "A3_lint": {"weight": 2, "critical": false, "warning_tolerant": true},
+      "A4_wasm32": {"weight": 2, "critical": false},
+      "A5_allow_ffi": {"weight": 1, "critical": false},
+      "A6_hopper_gate": {"weight": 2, "critical": false},
+      "max_score": 11
+    },
+    "tier_b": {
+      "B1_generation": {"weight": 10, "critical": false, "note": "5 seed tasks, 2 pts each"},
+      "B2_known_failures": {"weight": 3, "critical": false, "note": "3 tripwires, 1 pt each"},
+      "B3_guardrails": {"weight": 5, "critical": false, "note": "5 guardrails, 1 pt each"},
+      "max_score": 18
+    },
+    "tier_c": {
+      "C1_rag_index": {"weight": 3, "critical": false, "note": "not built yet"},
+      "max_score": 3
+    },
+    "total_max_score": 32
+  }
+}

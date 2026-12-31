@@ -1,0 +1,38 @@
+﻿namespace test_pkg
+
+pub struct Item {
+    id: u64,
+    heat: u8,
+}
+
+pub fn learn(items: Vec<Item>, move new_item: Item) -> Vec<Item> {
+    let result: Vec<Item> = []
+    for item in items {
+        result.push(item.clone())
+    }
+    result.push(new_item)
+    result
+}
+
+pub fn cool_now(items: Vec<Item>, ticks: u64) -> Vec<Item> {
+    let result: Vec<Item> = []
+    for item in items {
+        let worn = std.num.clamp<u64>(item.id + ticks, 0, 100) / 4
+        let new_heat = if item.heat.to_u64() > worn {
+            item.heat.to_u64() - worn
+        } else {
+            0
+        }
+        let updated = Item { id: item.id, heat: new_heat.to_u8() }
+        result.push(updated)
+    }
+    result
+}
+
+pub fn main() -> () {
+    let items: Vec<Item> = []
+    let updated = learn(items, move Item { id: 1, heat: 80 })
+    assert updated.len() == 1
+    let cooled = cool_now(updated, 20)
+    assert cooled[0].heat < 80
+}

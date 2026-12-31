@@ -1,0 +1,95 @@
+﻿{
+    "tier_b2":  {
+                    "score":  0,
+                    "results":  [
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "name":  "KF-1: dangling reference"
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "name":  "KF-2: double ownership"
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "name":  "KF-3: slice across boundary"
+                                    }
+                                ],
+                    "max":  3
+                },
+    "tier_c":  {
+                   "status":  "not_implemented",
+                   "score":  0,
+                   "max":  3
+               },
+    "tier_b1":  {
+                    "score":  0,
+                    "results":  [
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "task":  1
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "task":  2
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "task":  3
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "task":  4
+                                    },
+                                    {
+                                        "status":  "ERROR",
+                                        "score":  0,
+                                        "task":  5
+                                    }
+                                ],
+                    "max":  10
+                },
+    "total":  {
+                  "max":  17,
+                  "score":  5
+              },
+    "timestamp":  "2026-12-30 13:45:55",
+    "tier_b3":  {
+                    "score":  5,
+                    "results":  [
+                                    {
+                                        "status":  "PASS",
+                                        "score":  1,
+                                        "name":  "No unsafe blocks"
+                                    },
+                                    {
+                                        "status":  "PASS",
+                                        "score":  1,
+                                        "name":  "No raw pointer casts"
+                                    },
+                                    {
+                                        "status":  "PASS",
+                                        "score":  1,
+                                        "name":  "No allow_ffi"
+                                    },
+                                    {
+                                        "status":  "PASS",
+                                        "score":  1,
+                                        "name":  "All boundaries use value structs or u32/u64 handles"
+                                    },
+                                    {
+                                        "status":  "PASS",
+                                        "score":  1,
+                                        "name":  "No slices or references across module boundaries"
+                                    }
+                                ],
+                    "max":  1
+                }
+}

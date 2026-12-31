@@ -1,0 +1,16 @@
+﻿namespace test
+
+pub struct Item {
+    id: u64,
+    heat: u8,
+}
+
+pub fn test_array() -> u64 {
+    let items: [Item; 3] = [
+        Item { id: 1, heat: 90 },
+        Item { id: 2, heat: 50 },
+        Item { id: 3, heat: 10 },
+    ]
+    let first = items[0].heat
+    first
+}

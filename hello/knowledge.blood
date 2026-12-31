@@ -1,0 +1,193 @@
+﻿namespace hello
+
+// â•â•â• THERMAL KNOWLEDGE MODULE â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// Hopper: graded confidence, never booleans. Data before logic.
+// Hofstadter: fluid concepts â€” heat rises by analogy, not by proof.
+// Lamport: spec first. Hoare: invalid states unrepresentable.
+// Turing: bounded traversal. Shannon: signal vs noise (pure logic).
+
+// â•â•â• DATA DIVISION â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+pub struct Item {
+    id: u64,
+    heat: u8,          // 0 = cold, 100 = hot (runtime-checked)
+    age: u64,          // ticks since last referenced
+    links: [u64],      // ids of analogous items â€” edges conduct heat
+}
+
+// â•â•â• PROCEDURE â€” pure reasoning, declares NO capabilities â•â•â•â•â•â•â•â•
+
+pub fn clamp_heat(v: u64) -> u8 {
+    // Hoare guard: ensure 0..=100
+    if v > 100 { 100 } else { v.to_u8() }
+}
+
+pub fn decay(item: Item, ticks: u64) -> Item {
+    // cooling is monotonic: age only ever lowers heat, never raises
+    let worn = std.num.clamp<u64>(item.age + ticks, 0, 100)
+    let reduction = worn / 4
+    // guard: heat never goes negative (native engine caught the unguarded version)
+    let new_heat = if item.heat.to_u64() > reduction {
+        item.heat.to_u64() - reduction
+    } else {
+        0
+    }
+    Item {
+        id: item.id,
+        heat: clamp_heat(new_heat),
+        age: item.age + ticks,
+        links: item.links
+    }
+}
+
+pub fn conduct(heat: u8, neighbor_heat: u8, weight: u8) -> u8 {
+    // Hofstadter: cold knowledge warms by CONTACT with hot knowledge,
+    // not by being "proven". Gradient, never a cliff.
+    let h = heat.to_u64()
+    let n = neighbor_heat.to_u64()
+    let w = weight.to_u64()
+    let delta = if n > h { n - h } else { 0 }
+    let adjustment = (delta * w) / 100
+    let result = h + adjustment
+    clamp_heat(result)
+}
+
+pub fn decide(items: [Item], budget: u64) -> u64 {
+    // Turing: bounded traversal â€” intractable cases fail loudly, not hang.
+    // Shannon: hot dominates, warm votes with weight, cold = fallback only.
+    let best: u64 = 0
+    let used: u64 = 0
+    for item in items {
+        if used >= budget { break }
+        used += 1
+        let heat_u64 = item.heat.to_u64()
+        if heat_u64 > best { best = heat_u64 }
+    }
+    best
+}
+
+// â•â•â• CLOCK SEAM â€” the first capability boundary â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// Lampson: least privilege. Only the seam touches the clock.
+// Hopper: the seam is where the world enters; everything before it
+// is pure and provable.
+
+pub struct Stamped {
+    id: u64,
+    heat: u8,          // 0 = cold, 100 = hot (runtime-checked)
+    born_at: u64,      // when this knowledge was recorded (from the clock)
+    links: [u64],      // ids of analogous items â€” edges conduct heat
+}
+
+// Pure: takes 'now' as a parameter â€” no needs, testable with zero setup.
+pub fn cool_stamped(s: Stamped, now: u64) -> Stamped {
+    let age = if now > s.born_at { now - s.born_at } else { 0 }
+    let worn = std.num.clamp<u64>(age, 0, 100) / 4
+    // guard: heat never goes negative
+    let new_heat = if s.heat.to_u64() > worn { s.heat.to_u64() - worn } else { 0 }
+    Stamped { id: s.id, heat: clamp_heat(new_heat), born_at: s.born_at, links: s.links }
+}
+
+// â•â•â• FEEDBACK LOOP â€” McCarthy's advice-taker â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// Decisions that turned out right get hotter; wrong ones cool.
+// Bounded (clamped 0..100) and auditable â€” the system improves itself
+// within explicit rules, never by magic.
+
+pub struct Verdict {
+    item_id: u64,      // which knowledge item was consulted
+    chosen: u64,       // its id at decision time
+    outcome: bool,     // did choosing it turn out right?
+}
+
+// Pure: adjust one item's heat by its verdict. +10 for right, -10 for wrong.
+pub fn apply_verdict(item: Item, v: Verdict) -> Item {
+    if v.item_id != item.id {
+        return item  // not our item â€” feedback passes through untouched
+    }
+    if v.outcome {
+        let bumped = item.heat.to_u64() + 10
+        Item { id: item.id, heat: clamp_heat(bumped), age: item.age, links: item.links }
+    } else {
+        // guard FIRST: heat never goes negative (native engine caught the unguarded version)
+        let lower = if item.heat > 10 { item.heat.to_u64() - 10 } else { 0 }
+        Item { id: item.id, heat: clamp_heat(lower), age: item.age, links: item.links }
+    }
+}
+
+// â•â•â• TESTS â€” co-located (Hopper: read end-to-end) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+test "decay is monotonic and never negative" {
+    let item = Item { id: 1, heat: 80, age: 0, links: [] }
+    let after = decay(item.clone(), 16)
+    assert after.heat <= item.heat
+    assert after.age > item.age
+}
+
+test "conduction never overshoots the hotter neighbor" {
+    // Hofstadter: no cliffs â€” result stays between the two heats
+    let a = conduct(10, 80, 50)
+    assert a >= 10
+    assert a <= 80
+    let b = conduct(80, 10, 50)
+    assert b >= 10
+    assert b <= 80
+}
+
+test "decision respects thermal landscape" {
+    let items = [
+        Item { id: 1, heat: 90, age: 0, links: [] },  // hot
+        Item { id: 2, heat: 50, age: 0, links: [] },  // warm
+        Item { id: 3, heat: 10, age: 0, links: [] },  // cold
+    ]
+    let result = decide(items, 100)
+    assert result == 90  // hot dominates
+}
+
+test "bounded traversal stops at budget" {
+    let items = [
+        Item { id: 1, heat: 95, age: 0, links: [] },
+        Item { id: 2, heat: 90, age: 0, links: [] },
+        Item { id: 3, heat: 85, age: 0, links: [] },
+    ]
+    let result = decide(items, 2)
+    assert result == 95  // only first two items considered
+}
+
+test "cool_stamped cools with elapsed time, deterministically" {
+    // Pure function, no clock needed â€” now is just a number here.
+    let s = Stamped { id: 1, heat: 80, born_at: 10, links: [] }
+    let fresh = cool_stamped(s.clone(), 10)   // zero age: no cooling
+    assert fresh.heat == 80
+    let aged = cool_stamped(s.clone(), 30)    // 20 ticks old: worn = 5
+    assert aged.heat == 75
+    let old = cool_stamped(s.clone(), 500)    // clamped age: cools to floor
+    assert old.heat <= 75
+}
+
+test "cool_stamped floors at zero and never traps" {
+    // The native engine caught the unguarded subtraction â€” this proves it's fixed.
+    let s = Stamped { id: 1, heat: 3, born_at: 0, links: [] }
+    let cooled = cool_stamped(s.clone(), 100)  // heavily aged: would overflow unguarded
+    assert cooled.heat == 0
+}
+
+test "a right verdict heats the item" {
+    let item = Item { id: 7, heat: 50, age: 0, links: [] }
+    let v = Verdict { item_id: 7, chosen: 7, outcome: true }
+    let updated = apply_verdict(item.clone(), v.clone())
+    assert updated.heat == 60
+}
+
+test "a wrong verdict cools the item, never below zero" {
+    let item = Item { id: 7, heat: 5, age: 0, links: [] }
+    let v = Verdict { item_id: 7, chosen: 7, outcome: false }
+    let updated = apply_verdict(item.clone(), v.clone())
+    assert updated.heat == 0   // 5 - 10 would be negative; floored at 0
+}
+
+test "feedback to another item passes through untouched" {
+    // Lampson: the update reaches only the item it names â€” contained.
+    let item = Item { id: 8, heat: 50, age: 0, links: [] }
+    let v = Verdict { item_id: 99, chosen: 8, outcome: true }
+    let updated = apply_verdict(item.clone(), v.clone())
+    assert updated.heat == 50
+}
