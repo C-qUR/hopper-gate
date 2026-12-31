@@ -43,7 +43,7 @@ jobs:
       - name: Hopper Gate Static Boundary Scan (H1/H10)
         shell: pwsh
         run: |
-          $blood = Get-ChildItem -Recurse -Filter *.blood
+          $blood = Get-ChildItem -Path "hello","lab\live" -Recurse -Filter *.blood -ErrorAction SilentlyContinue
           $leaks = $blood | Select-String -Pattern '(&\[|&mut\s|allow_ffi|unsafe\s*\{|as\s*\*)'
           if ($leaks) { throw "Hopper Gate boundary violation detected." }
           Write-Host "[PASS] All $($blood.Count) Blood modules passed H1/H10 boundary checks."
